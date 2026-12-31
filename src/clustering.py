@@ -4,10 +4,12 @@ This module provides clustering algorithms including
 k-means, hierarchical clustering, and DBSCAN.
 """
 
-import numpy as np
-from sklearn.cluster import KMeans, AgglomerativeClustering, DBSCAN
-from sklearn.mixture import GaussianMixture
 from typing import Any
+
+import numpy as np
+from sklearn.cluster import DBSCAN, AgglomerativeClustering, KMeans
+from sklearn.metrics import silhouette_score
+from sklearn.mixture import GaussianMixture
 
 
 class ModelClusterer:
@@ -63,7 +65,7 @@ class ModelClusterer:
         Returns:
             Cluster labels.
         """
-        if hasattr(self.model, 'predict'):
+        if hasattr(self.model, "predict"):
             return self.model.predict(X)
         return self.model.labels_
 
@@ -73,15 +75,13 @@ class ModelClusterer:
         Returns:
             Cluster centers array or None.
         """
-        if hasattr(self.model, 'cluster_centers_'):
+        if hasattr(self.model, "cluster_centers_"):
             return self.model.cluster_centers_
         return None
 
 
 def find_optimal_k(
-    X: np.ndarray,
-    max_k: int = 10,
-    method: str = "elbow"
+    X: np.ndarray, max_k: int = 10, method: str = "elbow"
 ) -> dict[str, Any]:
     """Find optimal number of clusters.
 
@@ -93,16 +93,33 @@ def find_optimal_k(
     Returns:
         Dictionary with results.
     """
-    inertias = []
+    if method not in ("elbow", "silhouette"):
+        raise ValueError(f"Unknown method: {method}")
+
+    max_k = min(max_k, len(X) - 1)
+    if max_k < 2:
+        raise ValueError("At least 3 samples are required to compare cluster counts")
+
     k_range = range(2, max_k + 1)
+    inertias = []
+    silhouettes = []
 
     for k in k_range:
         kmeans = KMeans(n_clusters=k, random_state=42)
-        kmeans.fit(X)
-        inertias.append(kmeans.inertia_)
+        labels = kmeans.fit_predict(X)
+        inertias.append(float(kmeans.inertia_))
+        silhouettes.append(float(silhouette_score(X, labels)))
+
+    if method == "silhouette" or len(inertias) < 3:
+        recommended_k = k_range[int(np.argmax(silhouettes))]
+    else:
+        # Elbow: the k where the decrease in inertia slows down the most.
+        second_diff = np.diff(inertias, n=2)
+        recommended_k = k_range[int(np.argmax(second_diff)) + 1]
 
     return {
         "k_range": list(k_range),
         "inertias": inertias,
-        "recommended_k": 5
+        "silhouette_scores": silhouettes,
+        "recommended_k": int(recommended_k),
     }
