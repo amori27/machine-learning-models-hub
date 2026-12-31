@@ -4,13 +4,14 @@ This module provides various classification algorithms
 including logistic regression, decision trees, and SVMs.
 """
 
-import numpy as np
-from sklearn.linear_model import LogisticRegression
-from sklearn.tree import DecisionTreeClassifier
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.svm import SVC
-from sklearn.neighbors import KNeighborsClassifier
 from typing import Any
+
+import numpy as np
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.svm import SVC
+from sklearn.tree import DecisionTreeClassifier
 
 
 class ModelClassifier:
@@ -38,7 +39,7 @@ class ModelClassifier:
         elif self.model_type == "random_forest":
             return RandomForestClassifier(n_estimators=100, max_depth=10)
         elif self.model_type == "svm":
-            return SVC(kernel='rbf', probability=True)
+            return SVC(kernel="rbf", probability=True)
         elif self.model_type == "knn":
             return KNeighborsClassifier(n_neighbors=5)
         return RandomForestClassifier(n_estimators=100)
@@ -92,9 +93,9 @@ class ModelClassifier:
         Returns:
             Feature importance array or None.
         """
-        if hasattr(self.model, 'feature_importances_'):
+        if hasattr(self.model, "feature_importances_"):
             return self.model.feature_importances_
-        elif hasattr(self.model, 'coef_'):
+        elif hasattr(self.model, "coef_"):
             return np.abs(self.model.coef_).flatten()
         return None
 
@@ -104,7 +105,7 @@ def train_and_evaluate(
     X_train: np.ndarray,
     y_train: np.ndarray,
     X_test: np.ndarray,
-    y_test: np.ndarray
+    y_test: np.ndarray,
 ) -> dict[str, Any]:
     """Train and evaluate a classifier.
 
@@ -128,5 +129,5 @@ def train_and_evaluate(
         "model_type": model_type,
         "accuracy": accuracy,
         "predictions": predictions,
-        "feature_importance": clf.get_feature_importance()
+        "feature_importance": clf.get_feature_importance(),
     }

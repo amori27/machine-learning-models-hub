@@ -4,14 +4,21 @@ This module provides utilities for evaluating machine learning
 models including metrics calculation and cross-validation.
 """
 
-import numpy as np
-from sklearn.model_selection import cross_val_score, train_test_split
-from sklearn.metrics import (
-    accuracy_score, precision_score, recall_score, f1_score,
-    mean_squared_error, mean_absolute_error, r2_score,
-    confusion_matrix, classification_report
-)
 from typing import Any
+
+import numpy as np
+from sklearn.metrics import (
+    accuracy_score,
+    classification_report,
+    confusion_matrix,
+    f1_score,
+    mean_absolute_error,
+    mean_squared_error,
+    precision_score,
+    r2_score,
+    recall_score,
+)
+from sklearn.model_selection import cross_val_score
 
 
 class ModelEvaluator:
@@ -19,8 +26,7 @@ class ModelEvaluator:
 
     @staticmethod
     def evaluate_classification(
-        y_true: np.ndarray,
-        y_pred: np.ndarray
+        y_true: np.ndarray, y_pred: np.ndarray
     ) -> dict[str, float]:
         """Calculate classification metrics.
 
@@ -35,14 +41,11 @@ class ModelEvaluator:
             "accuracy": accuracy_score(y_true, y_pred),
             "precision": precision_score(y_true, y_pred, average="weighted"),
             "recall": recall_score(y_true, y_pred, average="weighted"),
-            "f1": f1_score(y_true, y_pred, average="weighted")
+            "f1": f1_score(y_true, y_pred, average="weighted"),
         }
 
     @staticmethod
-    def evaluate_regression(
-        y_true: np.ndarray,
-        y_pred: np.ndarray
-    ) -> dict[str, float]:
+    def evaluate_regression(y_true: np.ndarray, y_pred: np.ndarray) -> dict[str, float]:
         """Calculate regression metrics.
 
         Args:
@@ -56,7 +59,7 @@ class ModelEvaluator:
             "mse": mean_squared_error(y_true, y_pred),
             "rmse": np.sqrt(mean_squared_error(y_true, y_pred)),
             "mae": mean_absolute_error(y_true, y_pred),
-            "r2": r2_score(y_true, y_pred)
+            "r2": r2_score(y_true, y_pred),
         }
 
     @staticmethod
@@ -86,7 +89,9 @@ class ModelEvaluator:
         return classification_report(y_true, y_pred)
 
     @staticmethod
-    def cross_validate(model: Any, X: np.ndarray, y: np.ndarray, cv: int = 5) -> dict[str, Any]:
+    def cross_validate(
+        model: Any, X: np.ndarray, y: np.ndarray, cv: int = 5
+    ) -> dict[str, Any]:
         """Perform cross-validation.
 
         Args:
@@ -103,14 +108,12 @@ class ModelEvaluator:
         return {
             "scores": scores.tolist(),
             "mean": float(scores.mean()),
-            "std": float(scores.std())
+            "std": float(scores.std()),
         }
 
 
 def create_evaluation_report(
-    y_true: np.ndarray,
-    y_pred: np.ndarray,
-    task_type: str = "classification"
+    y_true: np.ndarray, y_pred: np.ndarray, task_type: str = "classification"
 ) -> dict[str, Any]:
     """Create comprehensive evaluation report.
 
@@ -135,5 +138,5 @@ def create_evaluation_report(
         "task_type": task_type,
         "metrics": metrics,
         "classification_report": report,
-        "sample_size": len(y_true)
+        "sample_size": len(y_true),
     }

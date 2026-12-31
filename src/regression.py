@@ -4,12 +4,13 @@ This module provides various regression algorithms
 including linear regression, ridge, lasso, and tree-based methods.
 """
 
-import numpy as np
-from sklearn.linear_model import LinearRegression, Ridge, Lasso, ElasticNet
-from sklearn.tree import DecisionTreeRegressor
-from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor
-from sklearn.svm import SVR
 from typing import Any
+
+import numpy as np
+from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
+from sklearn.linear_model import ElasticNet, Lasso, LinearRegression, Ridge
+from sklearn.svm import SVR
+from sklearn.tree import DecisionTreeRegressor
 
 
 class ModelRegressor:
@@ -45,7 +46,7 @@ class ModelRegressor:
         elif self.model_type == "gradient_boosting":
             return GradientBoostingRegressor(n_estimators=100, max_depth=5)
         elif self.model_type == "svr":
-            return SVR(kernel='rbf')
+            return SVR(kernel="rbf")
         return LinearRegression()
 
     def train(self, X_train: np.ndarray, y_train: np.ndarray) -> None:
@@ -86,9 +87,9 @@ class ModelRegressor:
         Returns:
             Coefficients array or None.
         """
-        if hasattr(self.model, 'coef_'):
+        if hasattr(self.model, "coef_"):
             return self.model.coef_
-        elif hasattr(self.model, 'feature_importances_'):
+        elif hasattr(self.model, "feature_importances_"):
             return self.model.feature_importances_
         return None
 
@@ -98,7 +99,7 @@ def train_and_evaluate_regression(
     X_train: np.ndarray,
     y_train: np.ndarray,
     X_test: np.ndarray,
-    y_test: np.ndarray
+    y_test: np.ndarray,
 ) -> dict[str, Any]:
     """Train and evaluate a regressor.
 
@@ -122,5 +123,5 @@ def train_and_evaluate_regression(
         "model_type": model_type,
         "r2_score": r2_score,
         "predictions": predictions,
-        "coefficients": reg.get_coefficients()
+        "coefficients": reg.get_coefficients(),
     }
